@@ -369,16 +369,20 @@ test("a full purchase: cart events, begin_checkout, purchase, and no repeat on r
   await page.goto("/cart");
   await expectEvent(page, "view_cart");
   const checkoutLink = page.getByRole("link", { name: "Checkout" });
-  await expect(checkoutLink).toBeVisible();
-  await checkoutLink.click({ force: true });
-  await expect(page).toHaveURL(/\/checkout$/);
+  await expect(checkoutLink).toBeVisible({ timeout: 15_000 });
+  await expect(async () => {
+    await checkoutLink.click({ force: true });
+    await expect(page).toHaveURL(/\/checkout$/, { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
   const begin = await expectEvent(page, "begin_checkout");
   expect(begin.ecommerce.items[0].item_id).toBe(sku);
 
   await page.locator('input[name="name"]').fill(`Tracking Test ${Date.now()}`);
   await page.locator('input[name="phone"]').fill(`017${String(Date.now()).slice(-8)}`);
   await page.locator('textarea[name="address"]').fill("House 1, Road 1, Dhaka");
-  await page.getByRole("button", { name: "Place order" }).click({ force: true });
+  const placeOrder = page.getByRole("button", { name: "Place order" });
+  await expect(placeOrder).toBeEnabled({ timeout: 20_000 });
+  await placeOrder.click({ force: true });
   await expect(page).toHaveURL(/\/order-success\//, { timeout: 20_000 });
 
   const purchase = await expectEvent(page, "purchase");

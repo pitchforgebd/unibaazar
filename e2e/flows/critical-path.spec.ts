@@ -20,6 +20,11 @@ test("browse → cart → checkout (COD) → admin sees the order", async ({ pag
     }
     await expect(page.getByRole("button", { name: "Add to cart" })).toBeVisible();
     await page.getByRole("button", { name: "Add to cart" }).click();
+    // Adding checks stock over the network first; leaving the page before it
+    // finishes left the cart empty on slower CI runners.
+    await expect(page.getByText("Added to cart").first()).toBeVisible({
+      timeout: 15_000,
+    });
   });
 
   await test.step("place a guest COD order at checkout", async () => {
@@ -35,9 +40,13 @@ test("browse → cart → checkout (COD) → admin sees the order", async ({ pag
     // of a real-but-harmless overlap rather than something actually
     // covering the link. Independently confirm visible before forcing
     // past the intercept check, same as line ~50 below.
-    await expect(checkoutLink).toBeVisible();
-    await checkoutLink.click({ force: true });
-    await expect(page).toHaveURL(/\/checkout$/);
+    await expect(checkoutLink).toBeVisible({ timeout: 15_000 });
+    // The cart re-renders once its products load, which can swap the link out
+    // from under a click; retry the click until the navigation happens.
+    await expect(async () => {
+      await checkoutLink.click({ force: true });
+      await expect(page).toHaveURL(/\/checkout$/, { timeout: 3_000 });
+    }).toPass({ timeout: 20_000 });
 
     await page.locator('input[name="name"]').fill(CUSTOMER_NAME);
     await page.locator('input[name="phone"]').fill(CUSTOMER_PHONE);
@@ -52,7 +61,11 @@ test("browse → cart → checkout (COD) → admin sees the order", async ({ pag
     // mobile redesign rather than patched in the app now. The button is
     // independently confirmed visible/enabled/stable here, so force the
     // click past the overlap check rather than the real click target.
-    await page.getByRole("button", { name: "Place order" }).click({ force: true });
+    // force skips Playwright's enabled check, and the button stays disabled
+    // until the delivery quote arrives: a click before then did nothing.
+    const placeOrder = page.getByRole("button", { name: "Place order" });
+    await expect(placeOrder).toBeEnabled({ timeout: 20_000 });
+    await placeOrder.click({ force: true });
 
     await expect(page).toHaveURL(/\/order-success\//, { timeout: 20_000 });
     await expect(page.getByRole("heading", { name: "Order placed" })).toBeVisible();
