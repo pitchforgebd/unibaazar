@@ -26,7 +26,7 @@ const slug = z
 export const productFormSchema = z
   .object({
     id: z.string().trim().max(191),
-    name: z.string().trim().min(1, "Enter a product name").max(191),
+    name: z.string().trim().min(1, "Enter a product name"),
     slug,
     type: z.enum(["SIMPLE", "VARIABLE"]),
     status: z.enum(["DRAFT", "PUBLISHED", "SCHEDULED"]),
@@ -35,8 +35,8 @@ export const productFormSchema = z
     categoryIds: z.array(z.string().trim().min(1)).max(20),
     labelIds: z.array(z.string().trim().min(1)).max(20),
     tags: z.string().max(400),
-    shortDescription: z.string().max(20000),
-    description: z.string().max(100000),
+    shortDescription: z.string(),
+    description: z.string(),
     warranty: z.string().max(20000),
     returns: z.string().max(20000),
     basePrice: money,
@@ -56,11 +56,11 @@ export const productFormSchema = z
     featured: z.boolean(),
     bestSeller: z.boolean(),
     isNew: z.boolean(),
-    metaTitle: z.string().trim().max(191),
-    metaDescription: z.string().trim().max(2000),
-    canonical: z.string().trim().max(500),
-    ogImage: z.string().trim().max(500),
-    focusKeyword: z.string().trim().max(80),
+    metaTitle: z.string().trim(),
+    metaDescription: z.string().trim(),
+    canonical: z.string().trim(),
+    ogImage: z.string().trim(),
+    focusKeyword: z.string().trim(),
     noIndex: z.boolean(),
     attributeIds: z.array(z.string().trim().min(1)).max(8),
     images: z
@@ -180,11 +180,11 @@ export const categoryFormSchema = z.object({
   imageUrl: z.string().trim().max(500),
   sortOrder: whole,
   isActive: z.boolean(),
-  metaTitle: z.string().trim().max(191),
-  metaDescription: z.string().trim().max(2000),
-  canonical: z.string().trim().max(500),
-  ogImage: z.string().trim().max(500),
-  focusKeyword: z.string().trim().max(80),
+  metaTitle: z.string().trim(),
+  metaDescription: z.string().trim(),
+  canonical: z.string().trim(),
+  ogImage: z.string().trim(),
+  focusKeyword: z.string().trim(),
   noIndex: z.boolean(),
 });
 
@@ -196,8 +196,8 @@ export const brandFormSchema = z.object({
   slug,
   description: z.string().trim().max(20000),
   isActive: z.boolean(),
-  metaTitle: z.string().trim().max(191),
-  metaDescription: z.string().trim().max(2000),
+  metaTitle: z.string().trim(),
+  metaDescription: z.string().trim(),
 });
 
 export type BrandFormValues = z.infer<typeof brandFormSchema>;
@@ -260,7 +260,7 @@ export const questionAnswerSchema = z.object({
 
 export const quickEditSchema = z.object({
   id: z.string().trim().min(1),
-  name: z.string().trim().min(1, "Enter a product name").max(191),
+  name: z.string().trim().min(1, "Enter a product name"),
   status: z.enum(["DRAFT", "PUBLISHED", "SCHEDULED"]),
   price: money,
   stock: whole,

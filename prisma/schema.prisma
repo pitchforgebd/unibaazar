@@ -428,9 +428,9 @@ model Product {
   type              ProductType
   status            PublishStatus      @default(DRAFT)
   slug              String             @unique @db.VarChar(191)
-  name              String
-  shortDescription  String             @db.Text
-  description       String             @db.Text
+  name              String             @db.Text
+  shortDescription  String             @db.MediumText
+  description       String             @db.MediumText
   warranty          String             @db.Text
   returns           String             @db.Text
   basePrice         Decimal            @db.Decimal(12, 2)
@@ -792,7 +792,7 @@ model OrderItem {
   id        String          @id @default(cuid())
   orderId   String
   variantId String?
-  name      String
+  name      String          @db.Text
   sku       String          @db.VarChar(64)
   qty       Int
   unitPrice Decimal         @db.Decimal(12, 2)
@@ -1158,11 +1158,11 @@ model SeoMeta {
   id              String        @id @default(cuid())
   entityType      SeoEntityType
   entityId        String
-  metaTitle       String?       @db.VarChar(191)
+  metaTitle       String?       @db.Text
   metaDescription String?       @db.Text
-  canonical       String?       @db.VarChar(500)
-  ogImage         String?       @db.VarChar(500)
-  focusKeyword    String?       @db.VarChar(80)
+  canonical       String?       @db.Text
+  ogImage         String?       @db.Text
+  focusKeyword    String?       @db.Text
   noIndex         Boolean       @default(false)
   updatedAt       DateTime      @updatedAt
 

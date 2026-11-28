@@ -11,11 +11,11 @@ const pathValue = z
   );
 
 export const seoFieldSchema = z.object({
-  metaTitle: z.string().trim().max(191),
-  metaDescription: z.string().trim().max(2000),
-  canonical: z.string().trim().max(500),
-  ogImage: z.string().trim().max(500),
-  focusKeyword: z.string().trim().max(80),
+  metaTitle: z.string().trim(),
+  metaDescription: z.string().trim(),
+  canonical: z.string().trim(),
+  ogImage: z.string().trim(),
+  focusKeyword: z.string().trim(),
   noIndex: z.boolean(),
 });
 
